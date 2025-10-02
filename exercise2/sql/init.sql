@@ -3,20 +3,7 @@
 
 USE tdt4225_db;
 
-CREATE TABLE IF NOT EXISTS trip_positions (
-    trip_position_id INT AUTO_INCREMENT PRIMARY KEY,
-    trip_id INT,
-    position_id INT,
-    timestamp DATETIME,
-    FOREIGN KEY (trip_id) REFERENCES trips(trip_id),
-    FOREIGN KEY (position_id) REFERENCES positions(position_id)
-);
-
-CREATE TABLE IF NOT EXISTS positions (
-    position_id INT AUTO_INCREMENT PRIMARY KEY,
-    latitude DOUBLE,
-    longitude DOUBLE
-);
+-- Create base tables first (no foreign key dependencies)
 
 CREATE TABLE IF NOT EXISTS trips (
     trip_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -26,6 +13,22 @@ CREATE TABLE IF NOT EXISTS trips (
     taxi_id VARCHAR(50),
     daytype VARCHAR(1),
     missing_data BOOLEAN
+);
+
+CREATE TABLE IF NOT EXISTS positions (
+    position_id INT AUTO_INCREMENT PRIMARY KEY,
+    latitude DOUBLE,
+    longitude DOUBLE
+);
+
+-- Create junction table with foreign keys after base tables exist
+CREATE TABLE IF NOT EXISTS trip_positions (
+    trip_position_id INT AUTO_INCREMENT PRIMARY KEY,
+    trip_id INT,
+    position_id INT,
+    timestamp DATETIME,
+    FOREIGN KEY (trip_id) REFERENCES trips(trip_id),
+    FOREIGN KEY (position_id) REFERENCES positions(position_id)
 );
 
 -- Create indexes for better query performance

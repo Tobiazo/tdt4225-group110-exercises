@@ -3,7 +3,20 @@
 
 USE tdt4225_db;
 
--- Create base tables first (no foreign key dependencies)
+CREATE TABLE IF NOT EXISTS trip_positions (
+    trip_position_id INT AUTO_INCREMENT PRIMARY KEY,
+    trip_id INT,
+    position_id INT,
+    FOREIGN KEY (trip_id) REFERENCES trips(trip_id),
+    FOREIGN KEY (position_id) REFERENCES positions(position_id)
+);
+
+CREATE TABLE IF NOT EXISTS positions (
+    position_id INT AUTO_INCREMENT PRIMARY KEY,
+    latitude DOUBLE,
+    longitude DOUBLE,
+    timestamp DATETIME
+);
 
 CREATE TABLE IF NOT EXISTS trips (
     trip_id INT AUTO_INCREMENT PRIMARY KEY,

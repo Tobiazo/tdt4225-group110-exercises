@@ -1,6 +1,5 @@
 from DbConnector import DbConnector
 from tabulate import tabulate
-import csv
 
 
 class ExampleProgram:
@@ -10,23 +9,7 @@ class ExampleProgram:
         self.db_connection = self.connection.db_connection
         self.cursor = self.connection.cursor
 
-    def read_data_from_file(self, file_path):
-        with open(file_path, mode='r', newline='', encoding='utf-8') as csvfile:
-            reader = csv.reader(csvfile)
-            headers = next(reader)
-            print("Headers:", headers)
-            i = 0
-            for row in reader:
-                if i < 2:
-                    print(row)
-                    i += 1
-                break
-                
-
-    def clean_data(self):
-        print("Cleaning data... (not really, just a placeholder)")
-
-    def create_tables(self):
+    def create_table(self, table_name):
         query = """CREATE TABLE IF NOT EXISTS %s (
                    id INT AUTO_INCREMENT NOT NULL PRIMARY KEY,
                    name VARCHAR(30))
@@ -70,12 +53,10 @@ def main():
     program = None
     try:
         program = ExampleProgram()
-        program.read_data_from_file(file_path="porto/porto.csv")
-        program.clean_data()
-        program.create_table(table_name="Taxi Trips")
-        # program.insert_data(table_name="Person")
-        # _ = program.fetch_data(table_name="Person")
-        program.drop_table(table_name="Taxi Trips")
+        program.create_table(table_name="Person")
+        program.insert_data(table_name="Person")
+        _ = program.fetch_data(table_name="Person")
+        program.drop_table(table_name="Person")
         # Check that the table is dropped
         program.show_tables()
     except Exception as e:

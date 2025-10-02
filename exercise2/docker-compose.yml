@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0.39
+    container_name: tdt4225-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_123
+      MYSQL_DATABASE: tdt4225_db
+      MYSQL_USER: tdt4225_user
+      MYSQL_PASSWORD: tdt4225_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+    networks:
+      - tdt4225_network
+    command: --default-authentication-plugin=mysql_native_password
+
+  python-app:
+    build: .
+    container_name: tdt4225-python-app
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_DATABASE: tdt4225_db
+      DB_USER: tdt4225_user
+      DB_PASSWORD: tdt4225_password
+      DB_PORT: 3306
+    volumes:
+      - .:/app
+    networks:
+      - tdt4225_network
+    working_dir: /app
+    stdin_open: true
+    tty: true
+
+volumes:
+  mysql_data:
+
+networks:
+  tdt4225_network:
+    driver: bridge

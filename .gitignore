@@ -1,3 +1,10 @@
-exercise2/porto*
+# Exclude the large Porto dataset but allow Porto scripts
+exercise2/porto.csv
+exercise2/porto_quick_eda.png
+exercise2/porto_temporal_analysis.png
+# Allow Python scripts and other important files
+!exercise2/porto*.py
+!exercise2/porto*.md
+
 .env
 .DS_Store

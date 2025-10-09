@@ -17,7 +17,7 @@ services:
       - ./sql:/docker-entrypoint-initdb.d
     networks:
       - tdt4225_network
-    command: --default-authentication-plugin=mysql_native_password
+    command: --default-authentication-plugin=mysql_native_password --local-infile=1
 
   python-app:
     build: .

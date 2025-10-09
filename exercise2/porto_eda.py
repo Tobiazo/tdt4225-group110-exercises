@@ -41,7 +41,7 @@ class PortoTaxiEDA:
     A comprehensive EDA class for the Porto Taxi dataset.
     """
     
-    def __init__(self, file_path='porto.csv', sample_size=None):
+    def __init__(self, file_path='porto/porto.csv', sample_size=None):
         """
         Initialize the EDA with dataset loading.
         
@@ -552,8 +552,8 @@ class PortoTaxiEDA:
 def main():
     """Main function to run the EDA analysis."""
     # Configuration
-    FILE_PATH = 'porto.csv'
-    SAMPLE_SIZE = 50000  # Set to None for full dataset analysis
+    FILE_PATH = 'porto/porto.csv'
+    SAMPLE_SIZE = None  # Set to None for full dataset analysis
     
     print("🚕 Porto Taxi Dataset - Exploratory Data Analysis")
     print("=" * 55)

@@ -11,7 +11,7 @@ class PortoDataAnalyzer:
     before implementing the cleaning process.
     """
     
-    def __init__(self, csv_file_path: str = "porto.csv"):
+    def __init__(self, csv_file_path: str = "porto/porto.csv"):
         self.csv_file_path = csv_file_path
         self.stats = {
             'total_rows': 0,
@@ -27,22 +27,20 @@ class PortoDataAnalyzer:
             'errors': []
         }
     
-    def analyze_sample(self, sample_size: int = 10000):
+    def analyze_data(self):
         """
         Analyze a sample of the data to understand its structure and quality.
         
         Args:
             sample_size: Number of rows to analyze
         """
-        print(f"Analyzing first {sample_size} rows of {self.csv_file_path}...")
+        print(f"Analyzing {self.csv_file_path}...")
         
         try:
             with open(self.csv_file_path, 'r', encoding='utf-8') as file:
                 reader = csv.DictReader(file)
                 
-                for i, row in enumerate(reader):
-                    if i >= sample_size:
-                        break
+                for i,row in enumerate(reader):
                     
                     self.stats['total_rows'] += 1
                     self._analyze_row(row, i)
@@ -162,44 +160,6 @@ class PortoDataAnalyzer:
                 print(f"  {error}")
         
         print("\n" + "="*60)
-    
-    def generate_cleaning_recommendations(self):
-        """Generate recommendations for data cleaning based on analysis."""
-        print("\nDATA CLEANING RECOMMENDATIONS:")
-        print("-" * 40)
-        
-        # Check for data quality issues
-        if self.stats['invalid_polylines'] > 0:
-            invalid_pct = (self.stats['invalid_polylines'] / self.stats['total_rows']) * 100
-            print(f"• {invalid_pct:.1f}% of polylines are invalid JSON - implement robust parsing")
-        
-        if self.stats['empty_polylines'] > 0:
-            empty_pct = (self.stats['empty_polylines'] / self.stats['total_rows']) * 100
-            print(f"• {empty_pct:.1f}% of trips have no GPS coordinates - decide on handling strategy")
-        
-        # Check call types
-        valid_call_types = {'A', 'B', 'C'}
-        invalid_call_types = set(self.stats['call_types'].keys()) - valid_call_types
-        if invalid_call_types:
-            print(f"• Invalid call types found: {invalid_call_types} - implement validation")
-        
-        # Check day types
-        valid_day_types = {'A', 'B', 'C'}
-        invalid_day_types = set(self.stats['day_types'].keys()) - valid_day_types
-        if invalid_day_types:
-            print(f"• Invalid day types found: {invalid_day_types} - implement validation")
-        
-        # Coordinate analysis recommendations
-        if self.stats['coordinate_counts']:
-            avg_coords = sum(self.stats['coordinate_counts']) / len(self.stats['coordinate_counts'])
-            if avg_coords > 100:
-                print(f"• Average trip has {avg_coords:.0f} GPS points - consider position sampling for large trips")
-        
-        print("• Implement batch processing for large dataset")
-        print("• Add geographic validation for Porto coordinates")
-        print("• Use prepared statements to prevent SQL injection")
-        print("• Implement transaction rollback on batch failures")
-
 
 def main():
     """Main analysis function."""
@@ -209,10 +169,7 @@ def main():
     print("=" * 30)
     
     # Analyze sample of data
-    analyzer.analyze_sample(10000)  # Analyze first 10k rows
-    
-    # Generate cleaning recommendations
-    analyzer.generate_cleaning_recommendations()
+    analyzer.analyze_data()  # Analyze first 10k rows
 
 
 if __name__ == "__main__":

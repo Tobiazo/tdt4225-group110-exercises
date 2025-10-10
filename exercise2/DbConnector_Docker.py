@@ -38,7 +38,8 @@ class DbConnector:
                 database=self.database,
                 user=self.user,
                 password=self.password,
-                port=self.port
+                port=self.port,
+                allow_local_infile=True
             )
         except Exception as e:
             print(f"ERROR: Failed to connect to db: {e}")

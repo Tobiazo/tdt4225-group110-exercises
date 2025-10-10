@@ -169,7 +169,7 @@ def main():
     print("=" * 30)
     
     # Analyze sample of data
-    analyzer.analyze_sample()  # Analyze first 10k rows
+    analyzer.analyze_data()  # Analyze first 10k rows
 
 
 if __name__ == "__main__":

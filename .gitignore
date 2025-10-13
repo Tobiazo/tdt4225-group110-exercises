@@ -9,3 +9,5 @@ exercise2/porto_temporal_analysis.png
 
 .env
 .DS_Store
+exercise3/movies
+_pycache_/*

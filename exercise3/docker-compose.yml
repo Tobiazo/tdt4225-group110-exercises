@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: tdt4225-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: root_password_123
+      MONGO_INITDB_DATABASE: tdt4225_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - tdt4225_network
+
+  python-app:
+    build: .
+    container_name: tdt4225-python-app2
+    depends_on:
+      - mongodb
+    environment:
+      DB_HOST: mongodb
+      DB_DATABASE: tdt4225_db
+      DB_USER: root
+      DB_PASSWORD: root_password_123
+      DB_PORT: 27017
+    volumes:
+      - .:/app
+    networks:
+      - tdt4225_network
+    working_dir: /app
+    stdin_open: true
+    tty: true
+
+volumes:
+  mongo_data:
+
+networks:
+  tdt4225_network:
+    driver: bridge
+

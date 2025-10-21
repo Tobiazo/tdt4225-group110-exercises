@@ -12,3 +12,7 @@ excercise3/movies/*.csv
 .DS_Store
 exercise3/movies
 _pycache_/*
+_pycache_/*.pyc
+__pycache__/*
+__pycache__/*.pyc
+.vscode/*

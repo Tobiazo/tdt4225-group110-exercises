@@ -63,6 +63,9 @@ class MoviesDataCleaner:
         df = df.drop_duplicates(subset=['id'])
         print(f"Removed duplicates, final count: {len(df)}")
     
+        # Extract year from release_date for easier querying
+        df['year'] = df['release_date'].dt.year
+    
         # Clean and structure JSON fields
         df['genres_list'] = df['genres'].apply(self._parse_json_list)
         df['production_companies_list'] = df['production_companies'].apply(self._parse_json_list)
@@ -87,7 +90,7 @@ class MoviesDataCleaner:
         df['original_language'] = df['original_language'].fillna('unknown')
 
         clean_columns = [
-            'id', 'title', 'original_title', 'overview', 'tagline', 'release_date',
+            'id', 'title', 'original_title', 'overview', 'tagline', 'release_date', 'year',
             'runtime', 'budget', 'revenue', 'vote_average', 'vote_count', 'popularity',
             'imdb_id', 'original_language',
             'genres_list', 'production_companies_list', 'production_countries_list',
@@ -162,11 +165,42 @@ class MoviesDataCleaner:
         df_clean = df[['userId', 'movieId', 'rating', 'rated_at']].copy()
         df_clean = df_clean.rename(columns={
             'userId': 'user_id',
-            'movieId': 'movie_id',
+            'movieId': 'movielens_id',
             'rated_at': 'timestamp'
         })
         
         self.cleaned_datasets['ratings'] = df_clean
+        
+        return df_clean
+    
+    def clean_links(self):
+        """Create mapping between MovieLens and TMDB IDs."""
+        print(f"\nCLEANING LINKS DATA...")
+        
+        df = self.datasets['links'].copy()
+        
+        # Remove rows where tmdbId is missing
+        df = df[df['tmdbId'].notna()]
+        
+        # Convert to appropriate types
+        df['tmdbId'] = pd.to_numeric(df['tmdbId'], errors='coerce')
+        df = df[df['tmdbId'].notna()]
+        df['tmdbId'] = df['tmdbId'].astype(int)
+        
+        # Remove duplicates
+        df = df.drop_duplicates(subset=['movieId'])
+        
+        # Select relevant columns
+        df_clean = df[['movieId', 'tmdbId', 'imdbId']].copy()
+        df_clean = df_clean.rename(columns={
+            'movieId': 'movielens_id',
+            'tmdbId': 'tmdb_id',
+            'imdbId': 'imdb_id'
+        })
+        
+        print(f"Created {len(df_clean)} MovieLens to TMDB mappings")
+        
+        self.cleaned_datasets['links'] = df_clean
         
         return df_clean
 
@@ -186,7 +220,7 @@ class MoviesDataCleaner:
     def _parse_belong_collection(self, json_str):
         """Parse JSON string containing a dictionary."""
         if pd.isna(json_str) or json_str == '':
-            return []
+            return {}
         
         try:
             parsed = ast.literal_eval(json_str)
@@ -195,7 +229,8 @@ class MoviesDataCleaner:
                     'id': parsed.get('id'),
                     'name': parsed.get('name'),
                 }
-            return clean_coll
+                return clean_coll
+            return {}
         except:
             return {}
     
@@ -219,6 +254,7 @@ class MoviesDataCleaner:
                         # Additional fields for cast
                         if 'character' in person:
                             clean_person['character'] = person.get('character')
+                            clean_person['order'] = person.get('order')  # Billing order for cast
                         
                         # Additional fields for crew
                         if 'job' in person:
@@ -296,7 +332,7 @@ class MoviesDataCleaner:
                 for row in df_ratings.itertuples(index=False):
                     record = {
                         'user_id': int(row.user_id),
-                        'movie_id': int(row.movie_id),
+                        'movielens_id': int(row.movielens_id),
                         'rating': float(row.rating),
                         'timestamp': row.timestamp.to_pydatetime()
                     }
@@ -313,6 +349,15 @@ class MoviesDataCleaner:
                     total_inserted += len(batch_records)
                 
                 print(f"✓ Inserted all {total_inserted} documents into 'ratings'")
+            
+            # Create text index for movies collection (Task 7)
+            print(f"\nCreating text index on movies collection...")
+            movies_collection = connector.get_collection('movies')
+            try:
+                movies_collection.create_index([("overview", "text"), ("tagline", "text")])
+                print("✓ Created text index on overview and tagline fields")
+            except Exception as e:
+                print(f"Note: Text index creation - {e}")
 
         except errors.BulkWriteError as bwe:
             print("Error inserting documents:", bwe.details)
@@ -327,6 +372,7 @@ class MoviesDataCleaner:
         self.clean_movies_metadata()
         self.clean_credits()
         self.clean_keywords()
+        self.clean_links()
         self.clean_ratings()
         mongodb_data = self.prepare_for_mongodb()
         

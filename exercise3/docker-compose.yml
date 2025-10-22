@@ -5,6 +5,7 @@ services:
     image: mongo:7.0
     container_name: tdt4225-mongodb
     restart: unless-stopped
+    command: ["mongod", "--setParameter", "diagnosticDataCollectionEnabled=false"]
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: root_password_123

@@ -65,7 +65,7 @@ def main():
         program.create_coll(collection_name="Person")
         
         program.insert_documents(collection_name="Person")
-        # program.fetch_documents(collection_name="Person")
+        program.fetch_documents(collection_name="Person")
         program.show_coll()
         program.drop_coll(collection_name="Person")
     except Exception as e:

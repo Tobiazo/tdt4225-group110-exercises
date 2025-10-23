@@ -78,7 +78,6 @@ class TaskSolutions:
         results = list(self.db.movies.aggregate(pipelines.pipeline9))
         self._print_tabulated(results, "Task 9: Top 10 Non-English Languages Produced in US or by US Companies")
 
-
     def _print_task10(self, data, title):
         """Helper to print a structured list using tabulate."""
         print(f"\n--- {title.upper()} ---\n")
@@ -100,32 +99,8 @@ class TaskSolutions:
         rows = [list(d.values()) for d in table_data]
         
         print(tabulate(rows, headers=headers, tablefmt="fancy_grid"))
-
+        
     def task10(self):
-        """Find top users by genre diversity and rating variance."""
-        print("\nSolving Task 10...\n")
-        results = list(self.db.ratings.aggregate(pipelines.pipeline10))
-
-        print("\nTask 10: User Ratings – Top Genre Diversity & Rating Variance\n")
-
-        if not results or not isinstance(results[0], dict):
-            print("No results returned or unexpected format.")
-            return
-
-        facet_result = results[0]
-
-        self._print_task10(
-            facet_result.get("top_diverse", []),
-            "Top 10 Users by Genre Diversity"
-        )
-        
-        self._print_task10(
-            facet_result.get("top_variance", []),
-            "Top 10 Users by Rating Variance"
-        )
-        
-        
-    def task10_alternative(self):
         pre_agg = [
             {"$group": {"_id": "$user_id", "rating_count": {"$sum": 1}}},
             {"$match": {"rating_count": {"$gte": 20}}},
@@ -205,17 +180,28 @@ class TaskSolutions:
         }
     ]
 
-        result = list(self.db.ratings.aggregate(pipeline))
-        self._print_tabulated(result, "Task 10: User Ratings – Top Genre Diversity & Rating Variance")
+        results = list(self.db.ratings.aggregate(pipeline))
+        if not results or not isinstance(results[0], dict):
+            print("No results returned or unexpected format.")
+            return
+
+        facet_result = results[0]
+
+        self._print_task10(
+            facet_result.get("top_diverse", []),
+            "Top 10 Users by Genre Diversity"
+        )
+        
+        self._print_task10(
+            facet_result.get("top_variance", []),
+            "Top 10 Users by Rating Variance"
+        )
 
 def main():
     program = None
     try:
         program = TaskSolutions()
         program.inspectDB()
-        # program.task8()
-        # program.task9()
-        # program.task10()
         # program.task1()
         # program.task2()
         # program.task3()
@@ -223,6 +209,9 @@ def main():
         # program.task5()
         # program.task6()
         # program.task7()
+        # program.task8()
+        # program.task9()
+        program.task10()
         
     except Exception as e:
         print("ERROR: Failed to use database:", e)

@@ -142,14 +142,15 @@ pipeline4 = [
         "_id": "$belongs_to_collection_dict.name",
         "movie_count": {"$sum": 1},
         "total_revenue": {"$sum": "$revenue"},
-        "vote_avgs": {"$push": "$vote_average"},
+        "vote_avgs": {"$push": "$vote_average"}, # Array of vote averages
         "dates": {"$push": "$release_date"}
     }},
     {"$match": {"movie_count": {"$gte": 3}}},
     {"$project": {
         "movie_count": 1,
         "total_revenue": 1,
-        "median_vote_average": {"$median": "$vote_avgs"},
+        # CORRECTED LINE: Specify 'input' and 'method'
+        "median_vote_average": {"$median": {"input": "$vote_avgs", "method": "approximate"}},
         "earliest_release": {"$min": "$dates"},
         "latest_release": {"$max": "$dates"}
     }},
@@ -158,39 +159,61 @@ pipeline4 = [
 ]
 
 pipeline5 = [
-    {"$match": {"release_date": {"$ne": None}, "runtime": {"$gt": 0}, "genres_list": {"$ne": [], "$exists": True}}},
-    
-    {"$project": {
-        "decade": {"$multiply": [{"$floor": {"$divide": [{"$year": "$release_date"}, 10]}}, 10]}, 
-        "primary_genre": {"$arrayElemAt": ["$genres_list", 0]}, 
-        "runtime": 1
-    }},
-    {"$group": {
-        "_id": {"decade": "$decade", "genre": "$primary_genre"}, 
-        "runtimes": {"$push": "$runtime"}, 
-        "movie_count": {"$sum": 1}
-    }},
-    {"$project": {
-        "movie_count": 1, 
-        "sorted_runtimes": {"$sortArray": {"input": "$runtimes", "sortBy": 1}}
-    }},
-    {"$project": {
-        "movie_count": 1, 
-        "median_runtime": {
-            "$let": {
-                "vars": {"mid": {"$divide": [{"$size": "$sorted_runtimes"}, 2]}}, 
-                "in": {
-                    "$cond": [
-                        {"$eq": [{"$mod": [{"$size": "$sorted_runtimes"}, 2]}, 0]}, 
-                        {"$avg": [{"$arrayElemAt": ["$sorted_runtimes", {"$subtract": ["$$mid", 1]}]}, {"$arrayElemAt": ["$sorted_runtimes", "$$mid"]}]},
-                        {"$arrayElemAt": ["$sorted_runtimes", {"$floor": "$$mid"}]}
-                    ]
-                }
-            }
+    {
+        "$match": {
+            "year": {"$type": "number"},
+            "genres_list": {"$exists": True, "$ne": []},
+            "runtime": {"$type": "number", "$ne": None}
         }
-    }},
-    {"$project": {"_id": 0, "decade": "$_id.decade", "primary_genre": "$_id.genre", "movie_count": 1, "median_runtime": 1}},
-    {"$sort": {"decade": 1, "median_runtime": -1}}
+    },
+    {
+        "$addFields": {
+            "decade": {
+                "$concat": [
+                    {
+                        "$toString": {
+                            "$multiply": [
+                                {"$floor": {"$divide": ["$year", 10]}},
+                                10
+                            ]
+                        }
+                    },
+                    "s"
+                ]
+            },
+            "primary_genre": {"$arrayElemAt": ["$genres_list", 0]}
+        }
+    },
+    {
+        "$group": {
+            "_id": {"decade": "$decade", "primary_genre": "$primary_genre"},
+            "runtimes": {"$push": "$runtime"},
+            "movie_count": {"$sum": 1}
+        }
+    },
+    {
+        "$set": {
+            "runtimes_sorted": {"$sortArray": {"input": "$runtimes", "sortBy": 1}},
+            "median_index": {"$floor": {"$divide": [{"$size": "$runtimes"}, 2]}}
+        }
+    },
+    {
+        "$set": {
+            "median_runtime": {"$arrayElemAt": ["$runtimes_sorted", "$median_index"]}
+        }
+    },
+    {
+        "$project": {
+            "_id": 0,
+            "decade": "$_id.decade",
+            "primary_genre": "$_id.primary_genre",
+            "median_runtime": 1,
+            "movie_count": 1
+        }
+    },
+    {
+        "$sort": {"decade": 1, "median_runtime": -1}
+    }
 ]
 
 pipeline6 = [

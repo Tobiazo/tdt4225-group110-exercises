@@ -31,13 +31,22 @@ class TaskSolutions:
                 print("(No documents found in this collection.)")
             print()
                 
-
     def _print_tabulated(self, results, title):
         """Helper to print aggregation results using tabulate."""
         print(f"\n{title}\n")
         if results:
-            headers = results[0].keys()
-            rows = [r.values() for r in results]
+            formatted_results = []
+            for r in results:
+                formatted_row = {}
+                for k, v in r.items():
+                    if isinstance(v, (int, float)) and abs(v) >= 10000:
+                        formatted_row[k] = f"{v:,.0f}"  # prints like 649,398,000
+                    else:
+                        formatted_row[k] = v
+                formatted_results.append(formatted_row)
+
+            headers = formatted_results[0].keys()
+            rows = [r.values() for r in formatted_results]
             print(tabulate(rows, headers=headers, tablefmt="fancy_grid"))
         else:
             print("No results found.")
@@ -79,7 +88,6 @@ class TaskSolutions:
         self._print_tabulated(results, "Task 9: Top 10 Non-English Languages Produced in US or by US Companies")
 
     def _print_task10(self, data, title):
-        """Helper to print a structured list using tabulate."""
         print(f"\n--- {title.upper()} ---\n")
         
         table_data = []
@@ -101,86 +109,11 @@ class TaskSolutions:
         print(tabulate(rows, headers=headers, tablefmt="fancy_grid"))
         
     def task10(self):
-        pre_agg = [
-            {"$group": {"_id": "$user_id", "rating_count": {"$sum": 1}}},
-            {"$match": {"rating_count": {"$gte": 20}}},
-            {"$project": {"_id": 1}}
-        ]
 
-        active_users = list(self.db.ratings.aggregate(pre_agg))
+        active_users = list(self.db.ratings.aggregate(pipelines.pipeline10_helper))
         active_user_ids = [u["_id"] for u in active_users]
 
-        pipeline = [
-        {"$match": {"user_id": {"$in": active_user_ids}}},
-        {
-            "$lookup": {
-                "from": "links",
-                "localField": "movielens_id",
-                "foreignField": "movielens_id",
-                "as": "link_info"
-            }
-        },
-        {"$unwind": "$link_info"},
-        {
-            "$lookup": {
-                "from": "movies",
-                "localField": "link_info.tmdb_id",
-                "foreignField": "movie_id",
-                "as": "movie"
-            }
-        },
-        {"$unwind": "$movie"},
-        {
-            "$group": {
-                "_id": "$user_id",
-                "ratings": {"$push": "$rating"},
-                "genres_array": {"$push": "$movie.genres_list"},
-                "count": {"$sum": 1}
-            }
-        },
-        {
-            "$project": {
-                "count": 1,
-                "rating_variance": {
-                    "$let": {
-                        "vars": {"mean": {"$avg": "$ratings"}},
-                        "in": {
-                            "$avg": {
-                                "$map": {
-                                    "input": "$ratings",
-                                    "as": "r",
-                                    "in": {"$pow": [{"$subtract": ["$$r", "$$mean"]}, 2]}
-                                }
-                            }
-                        }
-                    }
-                },
-                "genre_diversity": {
-                    "$size": {
-                        "$reduce": {
-                            "input": "$genres_array",
-                            "initialValue": [],
-                            "in": {"$setUnion": ["$$value", "$$this"]}
-                        }
-                    }
-                }
-            }
-        },
-        {
-            "$facet": {
-                "top_diverse": [
-                    {"$sort": {"genre_diversity": -1}},
-                    {"$limit": 10}
-                ],
-                "top_variance": [
-                    {"$sort": {"rating_variance": -1}},
-                    {"$limit": 10}
-                ]
-            }
-        }
-    ]
-
-        results = list(self.db.ratings.aggregate(pipeline))
+        results = list(self.db.ratings.aggregate(pipelines.pipeline10(active_user_ids)))
         if not results or not isinstance(results[0], dict):
             print("No results returned or unexpected format.")
             return
@@ -202,15 +135,15 @@ def main():
     try:
         program = TaskSolutions()
         program.inspectDB()
-        # program.task1()
-        # program.task2()
-        # program.task3()
-        # program.task4()
-        # program.task5()
-        # program.task6()
-        # program.task7()
-        # program.task8()
-        # program.task9()
+        program.task1()
+        program.task2()
+        program.task3()
+        program.task4()
+        program.task5()
+        program.task6()
+        program.task7()
+        program.task8()
+        program.task9()
         program.task10()
         
     except Exception as e:

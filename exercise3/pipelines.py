@@ -265,15 +265,15 @@ pipeline6 = [
         "as": "movie"
     }},
     {"$unwind": "$movie"},
+    {"$match": {"movie.year": {"$type": "number"}}},
+
     {"$project": {
-        "female_ratio": 1, 
-        "decade": {
-            "$multiply": [{"$floor": {"$divide": [{"$year": "$movie.release_date"}, 10]}}, 10]
-        }
+        "female_ratio": 1,
+        "decade": {"$multiply": [{"$floor": {"$divide": ["$movie.year", 10]}}, 10]}
     }},
     {"$group": {
-        "_id": "$decade", 
-        "avg_female_ratio": {"$avg": "$female_ratio"}, 
+        "_id": "$decade",
+        "avg_female_ratio": {"$avg": "$female_ratio"},
         "movie_count": {"$sum": 1}
     }},
     {"$sort": {"avg_female_ratio": -1}},
@@ -281,9 +281,10 @@ pipeline6 = [
         "_id": 0,
         "decade": "$_id",
         "movie_count": 1,
-        "avg_female_ratio": {"$round": ["$avg_female_ratio", 3]} 
-        }}
+        "avg_female_ratio": {"$round": ["$avg_female_ratio", 3]}
+    }}
 ]
+
 
 pipeline7 = [
     {"$match": {
@@ -295,7 +296,7 @@ pipeline7 = [
     {"$limit": 20}
 ]
 
-pipeline8 = [
+pipeline8 = [   
     {"$lookup": {
         "from": "movies",
         "localField": "movie_id",
@@ -307,14 +308,17 @@ pipeline8 = [
     {"$unwind": "$crew_list"},
     {"$match": {"crew_list.job": "Director"}},
     {"$unwind": "$cast_list"},
-
     {
         "$group": {
             "_id": {"director": "$crew_list.name", "actor": "$cast_list.name"},
             "movies": {"$addToSet": "$movie.title"},
-            "count": {"$sum": 1},
             "avg_vote": {"$avg": "$movie.vote_average"},
             "mean_revenue": {"$avg": "$movie.revenue"}
+        }
+    },
+    {
+        "$set": {
+            "count": {"$size": "$movies"}
         }
     },
     {"$match": {"count": {"$gte": 3}}},

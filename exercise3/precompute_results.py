@@ -465,7 +465,7 @@ def task8(db) -> List[Dict[str, Any]]:
 
     results: List[Dict[str, Any]] = []
     for stats in pair_stats.values():
-        if stats["count"] <= 3:
+        if stats["count"] < 3:
             continue
         results.append(
             {

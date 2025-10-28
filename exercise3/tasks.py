@@ -31,7 +31,7 @@ class TaskSolutions:
                 print("(No documents found in this collection.)")
             print()
                 
-    def _print_tabulated(self, results, title):
+    def _print_tabulated(self, results, title, columns=None):
         """Helper to print aggregation results using tabulate."""
         print(f"\n{title}\n")
         if results:
@@ -40,40 +40,97 @@ class TaskSolutions:
                 formatted_row = {}
                 for k, v in r.items():
                     if isinstance(v, (int, float)) and abs(v) >= 10000:
-                        formatted_row[k] = f"{v:,.0f}"  # prints like 649,398,000
+                        formatted_row[k] = f"{v:,.0f}"
                     else:
                         formatted_row[k] = v
                 formatted_results.append(formatted_row)
 
-            headers = formatted_results[0].keys()
-            rows = [r.values() for r in formatted_results]
+            # If columns are specified, enforce order
+            if columns:
+                headers = columns
+                rows = [[r.get(c, "") for c in columns] for r in formatted_results]
+            else:
+                headers = formatted_results[0].keys()
+                rows = [r.values() for r in formatted_results]
+
             print(tabulate(rows, headers=headers, tablefmt="fancy_grid"))
         else:
             print("No results found.")
 
+
     def task1(self):
         results = list(self.db.credits.aggregate(pipelines.pipeline1))
-        self._print_tabulated(results, "Task 1: Top 10 Directors by Median Revenue (min 5 movies)")
+        self._print_tabulated(
+            results, "Task 1: Top 10 Directors by Median Revenue (min 5 movies)", 
+            columns=[
+                "director", 
+                "movie_count", 
+                "median_revenue", 
+                "mean_vote_average"
+                ]
+            )
 
     def task2(self):
         results = list(self.db.credits.aggregate(pipelines.pipeline2))
-        self._print_tabulated(results, "Task 2: Actor Pairs with ≥ 3 Co-Appearances")
+        self._print_tabulated(
+            results, "Task 2: Actor Pairs with ≥ 3 Co-Appearances",
+            columns=[
+                "actor_1",
+                "actor_2",
+                "co_appearances",
+                "mean_vote_average"
+                ]
+            )
 
     def task3(self):
         results = list(self.db.credits.aggregate(pipelines.pipeline3))
-        self._print_tabulated(results, "Task 3: Top 10 Actors with Widest Genre Breadth")
+        self._print_tabulated(
+            results, "Task 3: Top 10 Actors with Widest Genre Breadth"
+            , columns=[
+                "actor", 
+                "movie_count", 
+                "genre_breadth", 
+                "example_genres"
+                ]
+            )
 
     def task4(self):
         results = list(self.db.movies.aggregate(pipelines.pipeline4))
-        self._print_tabulated(results, "Task 4: Top 10 Film Collections by Total Revenue")
+        self._print_tabulated(
+            results,
+            "Task 4: Top 10 Film Collections by Total Revenue",
+            columns=[
+                "collection_name",
+                "movie_count",
+                "total_revenue",
+                "median_vote_average",
+                "earliest_release",
+                "latest_release"
+            ]
+        )
 
     def task5(self):
         results = list(self.db.movies.aggregate(pipelines.pipeline5))
-        self._print_tabulated(results, "Task 5: Median Runtime by Decade and Primary Genre")
+        self._print_tabulated(
+            results, "Task 5: Median Runtime by Decade and Primary Genre",
+            columns=[
+                "decade", 
+                "movie_count", 
+                "median_runtime", 
+                "primary_genres"
+                ]
+            )
 
     def task6(self):
         results = list(self.db.credits.aggregate(pipelines.pipeline6))
-        self._print_tabulated(results, "Task 6: Female Cast Proportion by Decade")
+        self._print_tabulated(
+            results, "Task 6: Female Cast Proportion by Decade",
+            columns=[
+                "decade",
+                "avg_female_ratio" 
+                "movie_count"
+                ]
+            )
 
     def task7(self):
         results = list(self.db.movies.aggregate(pipelines.pipeline7))
@@ -81,11 +138,27 @@ class TaskSolutions:
 
     def task8(self):
         results = list(self.db.credits.aggregate(pipelines.pipeline8))
-        self._print_tabulated(results, "Task 8: Top Director–Actor Pairs by Mean Vote Average")
+        self._print_tabulated(
+            results, "Task 8: Top Director–Actor Pairs by Mean Vote Average",
+            columns=[
+                "director_actor_pair",
+                "count",
+                "avg_vote",
+                "mean_revenue",
+                "movies"
+                ]
+            )
 
     def task9(self):
         results = list(self.db.movies.aggregate(pipelines.pipeline9))
-        self._print_tabulated(results, "Task 9: Top 10 Non-English Languages Produced in US or by US Companies")
+        self._print_tabulated(
+            results, "Task 9: Top 10 Non-English Languages Produced in US or by US Companies",
+            columns=[
+                "language",
+                "count",
+                "example_title"
+                ]
+            )
 
     def _print_task10(self, data, title):
         print(f"\n--- {title.upper()} ---\n")

@@ -360,6 +360,7 @@ def task6(db) -> List[Dict[str, Any]]:
 
 def task7(db) -> List[Dict[str, Any]]:
     results: List[Dict[str, Any]] = []
+    seen = set()
     for doc in db.movies.find(
         {"vote_count": {"$gte": 50}},
         {"title": 1, "year": 1, "vote_average": 1, "vote_count": 1, "overview": 1, "tagline": 1, "_id": 0},
@@ -378,6 +379,10 @@ def task7(db) -> List[Dict[str, Any]]:
         year = doc.get("year")
         if _is_number(year):
             year = int(year)
+        key = (doc.get("title"), year)
+        if key in seen:
+            continue
+        seen.add(key)
         results.append(
             {
                 "Title": doc.get("title"),
@@ -460,7 +465,7 @@ def task8(db) -> List[Dict[str, Any]]:
 
     results: List[Dict[str, Any]] = []
     for stats in pair_stats.values():
-        if stats["count"] < 3:
+        if stats["count"] <= 3:
             continue
         results.append(
             {

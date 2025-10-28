@@ -59,6 +59,7 @@ pipeline7 = [
 
 # Task 8 – Director–actor collaborations
 pipeline8 = [
+    {"$match": {"Film Count": {"$gte": 3}}},
     {
         "$sort": {
             "Mean Vote": -1,

@@ -121,7 +121,6 @@ pipeline2 = [
         }
     },
     {"$match": {"co_appearances": {"$gte": 3}}},
-    {"$sort": {"co_appearances": -1, "avg_vote_average": -1}},
     {
         "$project": {
             "_id": 0,
@@ -131,6 +130,7 @@ pipeline2 = [
             "vote_average": {"$round": ["$avg_vote_average", 2]}
         }
     },
+    {"$sort": {"co_appearances": -1, "avg_vote_average": -1}},
     {"$limit": 25}
 ]
 
@@ -213,9 +213,10 @@ pipeline5 = [
     },
     {
         "$group": {
-            "_id": {"decade": "$decade", "primary_genre": "$primary_genre"},
+            "_id": "$decade",
             "runtimes": {"$push": "$runtime"},
-            "movie_count": {"$sum": 1}
+            "movie_count": {"$sum": 1},
+            "primary_genres": {"$addToSet": "$primary_genre"}
         }
     },
     {
@@ -232,16 +233,17 @@ pipeline5 = [
     {
         "$project": {
             "_id": 0,
-            "decade": "$_id.decade",
-            "primary_genre": "$_id.primary_genre",
+            "decade": "$_id",
+            "movie_count": 1,
             "median_runtime": 1,
-            "movie_count": 1
+            "primary_genres": 1
         }
     },
     {
         "$sort": {"decade": 1, "median_runtime": -1}
     }
 ]
+
 
 pipeline6 = [
     {"$unwind": "$cast_list"},
@@ -285,10 +287,9 @@ pipeline6 = [
     }}
 ]
 
-
 pipeline7 = [
     {"$match": {
-        "$text": { "$search": "noir \"neo-noir\" \"neo noir\"" },
+        "$text": { "$search": "neo noir OR noir" },
         "vote_count": {"$gte": 50}
     }},
     {"$project": {"title": 1, "year": 1, "vote_average": 1, "vote_count": 1}},

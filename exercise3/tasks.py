@@ -78,7 +78,7 @@ class TaskSolutions:
                 "actor_1",
                 "actor_2",
                 "co_appearances",
-                "mean_vote_average"
+                "vote_average"
                 ]
             )
 
@@ -112,7 +112,7 @@ class TaskSolutions:
     def task5(self):
         results = list(self.db.movies.aggregate(pipelines.pipeline5))
         self._print_tabulated(
-            results, "Task 5: Median Runtime by Decade and Primary Genre",
+            results, "Task 5: Median Runtime by Decade and Primary Genres",
             columns=[
                 "decade", 
                 "movie_count", 
@@ -127,14 +127,16 @@ class TaskSolutions:
             results, "Task 6: Female Cast Proportion by Decade",
             columns=[
                 "decade",
-                "avg_female_ratio" 
+                "avg_female_ratio", 
                 "movie_count"
                 ]
             )
 
     def task7(self):
         results = list(self.db.movies.aggregate(pipelines.pipeline7))
-        self._print_tabulated(results, "Task 7: Top 20 Noir/Neo-Noir Movies by Vote Average")
+        self._print_tabulated(
+            results, "Task 7: Top 20 Noir/Neo-Noir Movies by Vote Average",
+            columns=["title", "year", "vote_average", "vote_count"])
 
     def task8(self):
         results = list(self.db.credits.aggregate(pipelines.pipeline8))

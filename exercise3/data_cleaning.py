@@ -11,6 +11,7 @@ import ast
 import warnings
 from pymongo import errors
 from DbConnector import DbConnector
+warnings.filterwarnings('ignore')
 
 class MoviesDataCleaner:
     def __init__(self, data_path='movies/'):
@@ -388,11 +389,12 @@ def main():
     cleaned_data = cleaner.run_cleaning_pipeline()
     cleaner.insert_data(cleaned_data)
 
-    # # Save cleaned data to JSON files for inspection
-    # for collection_name, data in cleaned_data.items():
-    #     with open(f'cleaned_{collection_name}.json', 'w') as f:
-    #         json.dump(data[:5], f, indent=2, default=str)  # Save first 5 records as examples
-    #     print(f"✓ Saved sample of {collection_name} to cleaned_{collection_name}.json")
+    # Save cleaned data to JSON files for inspection
+    
+    for collection_name, data in cleaned_data.items():
+        with open(f'cleaned_{collection_name}.json', 'w') as f:
+            json.dump(data[:5], f, indent=2, default=str)  # Save first 5 records as examples
+        print(f"✓ Saved sample of {collection_name} to cleaned_{collection_name}.json")
 
 if __name__ == "__main__":
     main()

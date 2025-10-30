@@ -462,9 +462,6 @@ class MoviesEDA:
 
 def main():
     """Main function to run the EDA."""
-    # Change to the exercise3 directory
-    import os
-    os.chdir('/Users/navn/Documents/Code/tdt4225-group110-exercises/exercise3')
     
     # Initialize and run EDA
     eda = MoviesEDA()

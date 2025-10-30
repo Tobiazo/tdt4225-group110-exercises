@@ -30,8 +30,8 @@ class MoviesDataCleaner:
             'movies_metadata': 'movies_metadata.csv',
             'credits': 'credits.csv', 
             'keywords': 'keywords.csv',
-            'ratings': 'ratings_small.csv',
-            'links': 'links_small.csv' 
+            'ratings': 'ratings.csv',
+            'links': 'links.csv' 
         }
         
         for name, filename in files.items():
